@@ -1,0 +1,29 @@
+name = "simple_cfem_lean"
+version = "0.1.0"
+defaultTargets = ["Quadrature", "CCLib"]
+# Our files are ordinary Lean files, not `module`s, and they import Mathlib, SymLean and FloatLib,
+# which use the module system.
+allowNonModules = true
+
+# lake-manifest.json pins the commits of SymLean and of FloatLib, which comes through SymLean.
+[[require]]
+name = "SymLean"
+git = "https://github.com/lean-dojo/SymLean.git"
+rev = "main"
+
+[[lean_lib]]
+name = "Quadrature"
+# SymLean's facet tracks the files that include_str reads, so editing cosine.c rechecks its proofs.
+needs = ["@/Quadrature:SymLean.embeddedInputs"]
+# The C semantics takes the behavior of external calls as an instance argument `[ExternalCalls]`,
+# so that its theorems hold in every environment. Mathlib's `concreteInstances` linter asks for a
+# global instance instead, so both libraries turn it off.
+moreLeanArgs = [
+  "-DautoImplicit=false", "-DrelaxedAutoImplicit=false", "-DwarningAsError=true",
+  "-Dweak.linter.mathlibStandardSet=true", "-Dweak.linter.concreteInstances=false",
+]
+
+[[lean_lib]]
+name = "CCLib"
+srcDir = "vendor/clean"
+moreLeanArgs = ["-DwarningAsError=true", "-Dweak.linter.concreteInstances=false"]
