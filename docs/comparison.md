@@ -1,8 +1,8 @@
 # Comparison with simple_cfem's Rocq proofs
 
 This page maps the Lean development to the quadrature proofs of
-[simple_cfem](https://github.com/VeriNum/simple_cfem/blob/96d4462f8cb1a31ac31990a173da4edcfe7f6852/proof): first by the paragraphs of Lecture 23 of Stewart's *Afternotes on
-Numerical Analysis*, which [`quadrature.v`](https://github.com/VeriNum/simple_cfem/blob/96d4462f8cb1a31ac31990a173da4edcfe7f6852/proof/quadrature.v) follows and numbers, then
+[simple_cfem](https://github.com/VeriNum/simple_cfem/blob/2dacddc4124fe3b9ad6da233c5ff55c0392c8c04/proof): first by the paragraphs of Lecture 23 of Stewart's *Afternotes on
+Numerical Analysis*, which [`quadrature.v`](https://github.com/VeriNum/simple_cfem/blob/2dacddc4124fe3b9ad6da233c5ff55c0392c8c04/proof/quadrature.v) follows and numbers, then
 declaration by declaration. Lean names are relative to the namespace `Quadrature`, and SymLean
 names to `CAS.Continuum`.
 
@@ -58,109 +58,110 @@ every row against a simple_cfem checkout and the Lean build.
 The last column gives one of three labels. *Same* means the same mathematical statement, under the
 conventions above. *Same up to encoding* means the same content in other types or representations,
 and the column says which. *Different* means a materially different statement, and the column says
-how it differs. Of the 116 rows, 85 are the same, 16 are the same up to encoding and 15 are
-different.
+how it differs. Of the 114 rows, 84 are the same, 16 are the same up to encoding and 14 are
+different. The simple_cfem commits of 9 to 13 November 2026 corrected `quadrature_error`,
+`legendre_quadrature_error`, `legendre_quadrature_error'` and `quadrature_error_bound` to square the
+polynomial of degree `n`, as ours do, removed `quadrature_exact_for'` and `error_1_0_1'`, and
+compute the bounds of the cosine example with `Derive`.
 
 | Rocq name | Rocq file | Lean name | Lean module | Comparison |
 | --- | --- | --- | --- | --- |
-| `intgal` | `quadrature.v:791` | `Quadrature.intgal` | `Quadrature.Gaussian.Orthogonal` | Same |
-| `orthogonal` | `quadrature.v:888` | `Quadrature.orthogonal` | `Quadrature.Gaussian.Orthogonal` | Same |
-| `orthogonal_polynomials` | `quadrature.v:896` | `Quadrature.orthogonal_polynomials` | `Quadrature.Gaussian.Orthogonal` | Same up to encoding: `(p i).degree = i` for `size (p i) = i.+1` |
-| `three_term_recurrence` | `quadrature.v:1215` | `Quadrature.three_term_recurrence` | `Quadrature.Gaussian.Orthogonal` | Same |
-| `ortho_p` | `quadrature.v:1227` | `Quadrature.ortho_p` | `Quadrature.Gaussian.Orthogonal` | Same; also identified with SymLean's `integralOrthogonalPolynomial` |
-| `ortho_p_prev` | `quadrature.v:1229` | `Quadrature.ortho_p_prev` | `Quadrature.Gaussian.Orthogonal` | Same |
-| `ortho_p_size` | `quadrature.v:1237` | `Quadrature.ortho_p_size` | `Quadrature.Gaussian.Orthogonal` | Same up to encoding: `degree = n` for `size = n.+1` |
-| `ortho_p_monic` | `quadrature.v:1281` | `Quadrature.ortho_p_monic` | `Quadrature.Gaussian.Orthogonal` | Same |
-| `ortho_p_nonzero` | `quadrature.v:1327` | `Quadrature.ortho_p_nonzero` | `Quadrature.Gaussian.Orthogonal` | Same |
-| `sqr_poly_positive` | `quadrature.v:1340` | `Quadrature.sqr_poly_positive` | `Quadrature.Gaussian.Orthogonal` | Same |
-| `ortho_p2_positive` | `quadrature.v:1459` | `Quadrature.ortho_p2_positive` | `Quadrature.Gaussian.Orthogonal` | Same |
-| `ortho_p_orthogonal_special` | `quadrature.v:1526` | `Quadrature.ortho_p_orthogonal_special` | `Quadrature.Gaussian.Orthogonal` | Same |
-| `ortho_p_orthogonal` | `quadrature.v:1614` | `Quadrature.ortho_p_orthogonal` | `Quadrature.Gaussian.Orthogonal` | Same |
-| `roots_of_ortho_p` | `quadrature.v:1651` | `Quadrature.roots_of_ortho_p` | `Quadrature.Gaussian.Rule` | Same up to encoding: a structure with four fields for the Rocq record |
-| `ROOTS_vals` | `quadrature.v:1652` | `Quadrature.roots_of_ortho_p.ROOTS_vals` | `Quadrature.Gaussian.Rule` | Same up to encoding: `Fin n → ℝ` for `n.-tuple R` |
-| `ROOTS_zero` | `quadrature.v:1653` | `Quadrature.roots_of_ortho_p.ROOTS_zero` | `Quadrature.Gaussian.Rule` | Same |
-| `ROOTS_sorted` | `quadrature.v:1654` | `Quadrature.roots_of_ortho_p.ROOTS_sorted` | `Quadrature.Gaussian.Rule` | Same up to encoding: `StrictMono` for `sorted Order.lt` |
-| `ROOTS_inrange` | `quadrature.v:1655` | `Quadrature.roots_of_ortho_p.ROOTS_inrange` | `Quadrature.Gaussian.Rule` | Same |
-| `roots_of_ortho_p_at_most` | `quadrature.v:1666` | `Quadrature.roots_of_ortho_p_at_most` | `Quadrature.Gaussian.Rule` | Same |
-| `roots_of_ortho_p_unique` | `quadrature.v:1742` | `Quadrature.roots_of_ortho_p_unique` | `Quadrature.Gaussian.Rule` | Same |
-| `gauss_weight` | `quadrature.v:1852` | `Quadrature.gauss_weight` | `Quadrature.Gaussian.Rule` | Same up to encoding: the integral of Mathlib's `Lagrange.basis` on the roots, for MathComp's `lagrange` on the roots extended to all natural numbers |
-| `G` | `quadrature.v:1854` | `Quadrature.G` | `Quadrature.Gaussian.Rule` | Same |
-| `quadrature_exact_upto_n` | `quadrature.v:1917` | `Quadrature.quadrature_exact_upto_n` | `Quadrature.Gaussian.Rule` | Different: assumes only `a ≤ b` and continuity of `w`, where the section of `quadrature.v` assumes `a < b`, `0 < w` and continuity of `w` |
-| `quadrature_exact_for'` | `quadrature.v:1959` | `Quadrature.quadrature_exact_for'` | `Quadrature.Gaussian.Rule` | Same |
-| `quadrature_exact_for` | `quadrature.v:1996` | `Quadrature.quadrature_exact_for` | `Quadrature.Gaussian.Rule` | Same |
-| `gauss_weight_positive` | `quadrature.v:2016` | `Quadrature.gauss_weight_positive` | `Quadrature.Gaussian.Rule` | Same |
-| `gauss_weight_leq_1` | `quadrature.v:2061` | `Quadrature.gauss_weight_leq_1` | `Quadrature.Gaussian.Rule` | Same; as in Rocq, the bound is the integral of `w` |
-| `quadrature_error` | `quadrature.v:2083` | `Quadrature.quadrature_error` | `Quadrature.Gaussian.Rule` | Different: squares `ortho_p n` where Rocq squares `ortho_p n.+1`, and assumes `0 < n` and `2n` continuous derivatives of `f`, which the Rocq statement does not |
-| `lo` | `quadrature.v:2129` | `Quadrature.Legendre.lo` | `Quadrature.Legendre.Basic` | Same |
-| `hi` | `quadrature.v:2130` | `Quadrature.Legendre.hi` | `Quadrature.Legendre.Basic` | Same |
-| `lo_lt_hi` | `quadrature.v:2131` | `Quadrature.Legendre.lo_lt_hi` | `Quadrature.Legendre.Basic` | Same |
-| `w` | `quadrature.v:2132` | `Quadrature.Legendre.w` | `Quadrature.Legendre.Basic` | Same |
-| `w_positive` | `quadrature.v:2133` | `Quadrature.Legendre.w_positive` | `Quadrature.Legendre.Basic` | Same |
-| `wcontinuous` | `quadrature.v:2135` | `Quadrature.Legendre.wcontinuous` | `Quadrature.Legendre.Basic` | Same |
-| `legendre` | `quadrature.v:2140` | `Quadrature.Legendre.legendre` | `Quadrature.Legendre.Basic` | Same |
-| `intgal` | `quadrature.v:2150` | `Quadrature.Legendre.intgal` | `Quadrature.Legendre.Basic` | Same |
-| `intgal_eq` | `quadrature.v:2153` | `Quadrature.Legendre.intgal_eq` | `Quadrature.Legendre.Basic` | Same |
-| `legendre_roots` | `quadrature.v:2243` | `Quadrature.Legendre.legendre_roots` | `Quadrature.Legendre.Basic` | Same up to encoding: a structure with three fields for the Rocq record |
-| `LR_poly` | `quadrature.v:2244` | `Quadrature.Legendre.legendre_roots.LR_poly` | `Quadrature.Legendre.Basic` | Same |
-| `LR_poly_eq` | `quadrature.v:2245` | `Quadrature.Legendre.legendre_roots.LR_poly_eq` | `Quadrature.Legendre.Basic` | Same |
-| `LR_roots` | `quadrature.v:2246` | `Quadrature.Legendre.legendre_roots.LR_roots` | `Quadrature.Legendre.Basic` | Same |
-| `gauss_weights` | `quadrature.v:2255` | `Quadrature.Legendre.gauss_weights` | `Quadrature.Legendre.Basic` | Same up to encoding: a structure with three fields for the Rocq record |
-| `GW_legendre` | `quadrature.v:2256` | `Quadrature.Legendre.gauss_weights.GW_legendre` | `Quadrature.Legendre.Basic` | Same |
-| `GW_vals` | `quadrature.v:2257` | `Quadrature.Legendre.gauss_weights.GW_vals` | `Quadrature.Legendre.Basic` | Same |
-| `GW_good` | `quadrature.v:2258` | `Quadrature.Legendre.gauss_weights.GW_good` | `Quadrature.Legendre.Basic` | Same |
-| `compute_G` | `quadrature.v:2267` | `Quadrature.Legendre.compute_G` | `Quadrature.Legendre.Basic` | Same |
-| `compute_G_eq` | `quadrature.v:2270` | `Quadrature.Legendre.compute_G_eq` | `Quadrature.Legendre.Basic` | Same |
-| `legendre_quadrature_error` | `quadrature.v:2285` | `Quadrature.Legendre.legendre_quadrature_error` | `Quadrature.Legendre.Basic` | Different: squares `legendre n` where Rocq squares `legendre n.+1`, and assumes `0 < n` and `2n` continuous derivatives of `f`, which the Rocq statement does not |
-| `Legendre_poly_0` | `quadrature.v:2442` | `Quadrature.Legendre.Legendre_poly_0` | `Quadrature.Legendre.Basic` | Same |
-| `Legendre_poly_0'` | `quadrature.v:2447` | `Quadrature.Legendre.Legendre_poly_0'` | `Quadrature.Legendre.Basic` | Same |
-| `legendre_roots_0` | `quadrature.v:2453` | `Quadrature.Legendre.legendre_roots_0` | `Quadrature.Legendre.Rules` | Same |
-| `Legendre_poly_1` | `quadrature.v:2463` | `Quadrature.Legendre.Legendre_poly_1` | `Quadrature.Legendre.Basic` | Same |
-| `Legendre_poly_1'` | `quadrature.v:2469` | `Quadrature.Legendre.Legendre_poly_1'` | `Quadrature.Legendre.Basic` | Same |
-| `legendre_roots_1` | `quadrature.v:2474` | `Quadrature.Legendre.legendre_roots_1` | `Quadrature.Legendre.Rules` | Same |
-| `Legendre_poly_2` | `quadrature.v:2491` | `Quadrature.Legendre.Legendre_poly_2` | `Quadrature.Legendre.Basic` | Same |
-| `Legendre_poly_2'` | `quadrature.v:2502` | `Quadrature.Legendre.Legendre_poly_2'` | `Quadrature.Legendre.Basic` | Same |
-| `legendre_roots_2` | `quadrature.v:2527` | `Quadrature.Legendre.legendre_roots_2` | `Quadrature.Legendre.Rules` | Same |
-| `Legendre_poly_3` | `quadrature.v:2575` | `Quadrature.Legendre.Legendre_poly_3` | `Quadrature.Legendre.Basic` | Same |
-| `Legendre_poly_3'` | `quadrature.v:2591` | `Quadrature.Legendre.Legendre_poly_3'` | `Quadrature.Legendre.Basic` | Same |
-| `legendre_roots_3` | `quadrature.v:2597` | `Quadrature.Legendre.legendre_roots_3` | `Quadrature.Legendre.Rules` | Same |
-| `Legendre_poly_4` | `quadrature.v:2617` | `Quadrature.Legendre.Legendre_poly_4` | `Quadrature.Legendre.Basic` | Same |
-| `Legendre_poly_4'` | `quadrature.v:2659` | `Quadrature.Legendre.Legendre_poly_4'` | `Quadrature.Legendre.Basic` | Same |
-| `legendre_roots_val` | `quadrature.v:2664` | `Quadrature.Legendre.legendre_roots_val` | `Quadrature.Legendre.Rules` | Same |
-| `legendre_roots_4a` | `quadrature.v:2669` | `Quadrature.Legendre.legendre_roots_4a` | `Quadrature.Legendre.Rules` | Same |
-| `legendre_roots_4b` | `quadrature.v:2728` | `Quadrature.Legendre.legendre_roots_4b` | `Quadrature.Legendre.Rules` | Same up to encoding: `StrictMono` for `sorted` |
-| `legendre_roots_4c` | `quadrature.v:2748` | `Quadrature.Legendre.legendre_roots_4c` | `Quadrature.Legendre.Rules` | Same |
-| `legendre_roots_4` | `quadrature.v:2767` | `Quadrature.Legendre.legendre_roots_4` | `Quadrature.Legendre.Rules` | Same |
-| `gauss_weights_0` | `quadrature.v:2777` | `Quadrature.Legendre.gauss_weights_0` | `Quadrature.Legendre.Rules` | Same |
-| `gauss_weight_1_0` | `quadrature.v:2787` | `Quadrature.Legendre.gauss_weight_1_0` | `Quadrature.Legendre.Rules` | Same |
-| `gauss_weights_1` | `quadrature.v:2798` | `Quadrature.Legendre.gauss_weights_1` | `Quadrature.Legendre.Rules` | Same |
-| `gauss_weight_2_0` | `quadrature.v:2808` | `Quadrature.Legendre.gauss_weight_2_0` | `Quadrature.Legendre.Rules` | Same |
-| `gauss_weight_2_1` | `quadrature.v:2830` | `Quadrature.Legendre.gauss_weight_2_1` | `Quadrature.Legendre.Rules` | Same |
-| `gauss_weights_2` | `quadrature.v:2842` | `Quadrature.Legendre.gauss_weights_2` | `Quadrature.Legendre.Rules` | Same |
-| `gauss_weight_3_0` | `quadrature.v:2854` | `Quadrature.Legendre.gauss_weight_3_0` | `Quadrature.Legendre.Rules` | Same |
-| `gauss_weight_3_1` | `quadrature.v:2871` | `Quadrature.Legendre.gauss_weight_3_1` | `Quadrature.Legendre.Rules` | Same |
-| `gauss_weight_3_2` | `quadrature.v:2891` | `Quadrature.Legendre.gauss_weight_3_2` | `Quadrature.Legendre.Rules` | Same |
-| `gauss_weights_3` | `quadrature.v:2908` | `Quadrature.Legendre.gauss_weights_3` | `Quadrature.Legendre.Rules` | Same |
-| `gauss_weight_4_0` | `quadrature.v:2927` | `Quadrature.Legendre.gauss_weight_4_0` | `Quadrature.Legendre.Rules` | Same |
-| `gauss_weight_4_1` | `quadrature.v:3055` | `Quadrature.Legendre.gauss_weight_4_1` | `Quadrature.Legendre.Rules` | Same |
-| `gauss_weight_4_2` | `quadrature.v:3222` | `Quadrature.Legendre.gauss_weight_4_2` | `Quadrature.Legendre.Rules` | Same |
-| `gauss_weight_4_3` | `quadrature.v:3250` | `Quadrature.Legendre.gauss_weight_4_3` | `Quadrature.Legendre.Rules` | Same |
-| `gauss_weights_4` | `quadrature.v:3274` | `Quadrature.Legendre.gauss_weights_4` | `Quadrature.Legendre.Rules` | Same |
-| `some_legendre_roots` | `quadrature.v:3324` | `Quadrature.Legendre.some_legendre_roots` | `Quadrature.Legendre.Rules` | Same up to encoding: a dependent function on `Fin 5` for the `iseq` list |
-| `some_gauss_weights` | `quadrature.v:3334` | `Quadrature.Legendre.some_gauss_weights` | `Quadrature.Legendre.Rules` | Same up to encoding: a dependent function on `Fin 5` for the `iseq` list |
-| `legendre_roots_unique` | `quadrature.v:3342` | `Quadrature.Legendre.legendre_roots_unique` | `Quadrature.Legendre.Rules` | Same |
-| `Gauss_Legendre_quadrature` | `quadrature.v:3358` | `Quadrature.Legendre.Gauss_Legendre_quadrature` | `Quadrature.Legendre.Rules` | Same |
-| `legendre_quadrature_error'` | `quadrature.v:3370` | `Quadrature.Legendre.legendre_quadrature_error'` | `Quadrature.Legendre.Rules` | Different: squares `legendre n` where Rocq squares `legendre n.+1`, and assumes `0 < n` and `2n` continuous derivatives of `f`, which the Rocq statement does not |
-| `quadrature_error_bound` | `quadrature.v:3382` | `Quadrature.Legendre.quadrature_error_bound` | `Quadrature.Legendre.Rules` | Different: normalized by the integral of `(legendre n)²` where Rocq uses `legendre n.+1` |
-| `quadrature_error_bound_is_bound` | `quadrature.v:3387` | `Quadrature.Legendre.quadrature_error_bound_is_bound` | `Quadrature.Legendre.Rules` | Different: for our `quadrature_error_bound`, and assumes `0 < n` and `2n` continuous derivatives, as `legendre_quadrature_error'` does |
+| `intgal` | `quadrature.v:796` | `Quadrature.intgal` | `Quadrature.Gaussian.Orthogonal` | Same |
+| `orthogonal` | `quadrature.v:893` | `Quadrature.orthogonal` | `Quadrature.Gaussian.Orthogonal` | Same |
+| `orthogonal_polynomials` | `quadrature.v:901` | `Quadrature.orthogonal_polynomials` | `Quadrature.Gaussian.Orthogonal` | Same up to encoding: `(p i).degree = i` for `size (p i) = i.+1` |
+| `three_term_recurrence` | `quadrature.v:1220` | `Quadrature.three_term_recurrence` | `Quadrature.Gaussian.Orthogonal` | Same |
+| `ortho_p` | `quadrature.v:1232` | `Quadrature.ortho_p` | `Quadrature.Gaussian.Orthogonal` | Same; also identified with SymLean's `integralOrthogonalPolynomial` |
+| `ortho_p_prev` | `quadrature.v:1234` | `Quadrature.ortho_p_prev` | `Quadrature.Gaussian.Orthogonal` | Same |
+| `ortho_p_size` | `quadrature.v:1242` | `Quadrature.ortho_p_size` | `Quadrature.Gaussian.Orthogonal` | Same up to encoding: `degree = n` for `size = n.+1` |
+| `ortho_p_monic` | `quadrature.v:1286` | `Quadrature.ortho_p_monic` | `Quadrature.Gaussian.Orthogonal` | Same |
+| `ortho_p_nonzero` | `quadrature.v:1332` | `Quadrature.ortho_p_nonzero` | `Quadrature.Gaussian.Orthogonal` | Same |
+| `sqr_poly_positive` | `quadrature.v:1345` | `Quadrature.sqr_poly_positive` | `Quadrature.Gaussian.Orthogonal` | Same |
+| `ortho_p2_positive` | `quadrature.v:1464` | `Quadrature.ortho_p2_positive` | `Quadrature.Gaussian.Orthogonal` | Same |
+| `ortho_p_orthogonal_special` | `quadrature.v:1531` | `Quadrature.ortho_p_orthogonal_special` | `Quadrature.Gaussian.Orthogonal` | Same |
+| `ortho_p_orthogonal` | `quadrature.v:1619` | `Quadrature.ortho_p_orthogonal` | `Quadrature.Gaussian.Orthogonal` | Same |
+| `roots_of_ortho_p` | `quadrature.v:1656` | `Quadrature.roots_of_ortho_p` | `Quadrature.Gaussian.Rule` | Same up to encoding: a structure with four fields for the Rocq record |
+| `ROOTS_vals` | `quadrature.v:1657` | `Quadrature.roots_of_ortho_p.ROOTS_vals` | `Quadrature.Gaussian.Rule` | Same up to encoding: `Fin n → ℝ` for `n.-tuple R` |
+| `ROOTS_zero` | `quadrature.v:1658` | `Quadrature.roots_of_ortho_p.ROOTS_zero` | `Quadrature.Gaussian.Rule` | Same |
+| `ROOTS_sorted` | `quadrature.v:1659` | `Quadrature.roots_of_ortho_p.ROOTS_sorted` | `Quadrature.Gaussian.Rule` | Same up to encoding: `StrictMono` for `sorted Order.lt` |
+| `ROOTS_inrange` | `quadrature.v:1660` | `Quadrature.roots_of_ortho_p.ROOTS_inrange` | `Quadrature.Gaussian.Rule` | Same |
+| `roots_of_ortho_p_at_most` | `quadrature.v:1671` | `Quadrature.roots_of_ortho_p_at_most` | `Quadrature.Gaussian.Rule` | Same |
+| `roots_of_ortho_p_unique` | `quadrature.v:1747` | `Quadrature.roots_of_ortho_p_unique` | `Quadrature.Gaussian.Rule` | Same |
+| `gauss_weight` | `quadrature.v:1857` | `Quadrature.gauss_weight` | `Quadrature.Gaussian.Rule` | Same up to encoding: the integral of Mathlib's `Lagrange.basis` on the roots, for MathComp's `lagrange` on the roots extended to all natural numbers |
+| `G` | `quadrature.v:1859` | `Quadrature.G` | `Quadrature.Gaussian.Rule` | Same |
+| `quadrature_exact_upto_n` | `quadrature.v:1922` | `Quadrature.quadrature_exact_upto_n` | `Quadrature.Gaussian.Rule` | Different: stated for `n + 1` roots and degree below `n + 1`, where Rocq states it for `n`; assumes only `a ≤ b` and continuity of `w`, where the section of `quadrature.v` assumes `a < b`, `0 < w` and continuity of `w` |
+| `quadrature_exact_for` | `quadrature.v:1980` | `Quadrature.quadrature_exact_for` | `Quadrature.Gaussian.Rule` | Same |
+| `gauss_weight_positive` | `quadrature.v:2041` | `Quadrature.gauss_weight_positive` | `Quadrature.Gaussian.Rule` | Same |
+| `gauss_weight_leq_1` | `quadrature.v:2086` | `Quadrature.gauss_weight_leq_1` | `Quadrature.Gaussian.Rule` | Same; as in Rocq, the bound is the integral of `w` |
+| `quadrature_error` | `quadrature.v:2108` | `Quadrature.quadrature_error` | `Quadrature.Gaussian.Rule` | Different: assumes `0 < n` and `2n` continuous derivatives of `f`, which the Rocq statement does not |
+| `lo` | `quadrature.v:2152` | `Quadrature.Legendre.lo` | `Quadrature.Legendre.Basic` | Same |
+| `hi` | `quadrature.v:2153` | `Quadrature.Legendre.hi` | `Quadrature.Legendre.Basic` | Same |
+| `lo_lt_hi` | `quadrature.v:2154` | `Quadrature.Legendre.lo_lt_hi` | `Quadrature.Legendre.Basic` | Same |
+| `w` | `quadrature.v:2155` | `Quadrature.Legendre.w` | `Quadrature.Legendre.Basic` | Same |
+| `w_positive` | `quadrature.v:2156` | `Quadrature.Legendre.w_positive` | `Quadrature.Legendre.Basic` | Same |
+| `wcontinuous` | `quadrature.v:2158` | `Quadrature.Legendre.wcontinuous` | `Quadrature.Legendre.Basic` | Same |
+| `legendre` | `quadrature.v:2163` | `Quadrature.Legendre.legendre` | `Quadrature.Legendre.Basic` | Same |
+| `intgal` | `quadrature.v:2173` | `Quadrature.Legendre.intgal` | `Quadrature.Legendre.Basic` | Same |
+| `intgal_eq` | `quadrature.v:2176` | `Quadrature.Legendre.intgal_eq` | `Quadrature.Legendre.Basic` | Same |
+| `legendre_roots` | `quadrature.v:2266` | `Quadrature.Legendre.legendre_roots` | `Quadrature.Legendre.Basic` | Same up to encoding: a structure with three fields for the Rocq record |
+| `LR_poly` | `quadrature.v:2267` | `Quadrature.Legendre.legendre_roots.LR_poly` | `Quadrature.Legendre.Basic` | Same |
+| `LR_poly_eq` | `quadrature.v:2268` | `Quadrature.Legendre.legendre_roots.LR_poly_eq` | `Quadrature.Legendre.Basic` | Same |
+| `LR_roots` | `quadrature.v:2269` | `Quadrature.Legendre.legendre_roots.LR_roots` | `Quadrature.Legendre.Basic` | Same |
+| `gauss_weights` | `quadrature.v:2278` | `Quadrature.Legendre.gauss_weights` | `Quadrature.Legendre.Basic` | Same up to encoding: a structure with three fields for the Rocq record |
+| `GW_legendre` | `quadrature.v:2279` | `Quadrature.Legendre.gauss_weights.GW_legendre` | `Quadrature.Legendre.Basic` | Same |
+| `GW_vals` | `quadrature.v:2280` | `Quadrature.Legendre.gauss_weights.GW_vals` | `Quadrature.Legendre.Basic` | Same |
+| `GW_good` | `quadrature.v:2281` | `Quadrature.Legendre.gauss_weights.GW_good` | `Quadrature.Legendre.Basic` | Same |
+| `compute_G` | `quadrature.v:2290` | `Quadrature.Legendre.compute_G` | `Quadrature.Legendre.Basic` | Same |
+| `compute_G_eq` | `quadrature.v:2293` | `Quadrature.Legendre.compute_G_eq` | `Quadrature.Legendre.Basic` | Same |
+| `legendre_quadrature_error` | `quadrature.v:2308` | `Quadrature.Legendre.legendre_quadrature_error` | `Quadrature.Legendre.Basic` | Different: assumes `0 < n` and `2n` continuous derivatives of `f`, which the Rocq statement does not |
+| `Legendre_poly_0` | `quadrature.v:2465` | `Quadrature.Legendre.Legendre_poly_0` | `Quadrature.Legendre.Basic` | Same |
+| `Legendre_poly_0'` | `quadrature.v:2470` | `Quadrature.Legendre.Legendre_poly_0'` | `Quadrature.Legendre.Basic` | Same |
+| `legendre_roots_0` | `quadrature.v:2476` | `Quadrature.Legendre.legendre_roots_0` | `Quadrature.Legendre.Rules` | Same |
+| `Legendre_poly_1` | `quadrature.v:2486` | `Quadrature.Legendre.Legendre_poly_1` | `Quadrature.Legendre.Basic` | Same |
+| `Legendre_poly_1'` | `quadrature.v:2492` | `Quadrature.Legendre.Legendre_poly_1'` | `Quadrature.Legendre.Basic` | Same |
+| `legendre_roots_1` | `quadrature.v:2497` | `Quadrature.Legendre.legendre_roots_1` | `Quadrature.Legendre.Rules` | Same |
+| `Legendre_poly_2` | `quadrature.v:2514` | `Quadrature.Legendre.Legendre_poly_2` | `Quadrature.Legendre.Basic` | Same |
+| `Legendre_poly_2'` | `quadrature.v:2525` | `Quadrature.Legendre.Legendre_poly_2'` | `Quadrature.Legendre.Basic` | Same |
+| `legendre_roots_2` | `quadrature.v:2550` | `Quadrature.Legendre.legendre_roots_2` | `Quadrature.Legendre.Rules` | Same |
+| `Legendre_poly_3` | `quadrature.v:2598` | `Quadrature.Legendre.Legendre_poly_3` | `Quadrature.Legendre.Basic` | Same |
+| `Legendre_poly_3'` | `quadrature.v:2614` | `Quadrature.Legendre.Legendre_poly_3'` | `Quadrature.Legendre.Basic` | Same |
+| `legendre_roots_3` | `quadrature.v:2620` | `Quadrature.Legendre.legendre_roots_3` | `Quadrature.Legendre.Rules` | Same |
+| `Legendre_poly_4` | `quadrature.v:2640` | `Quadrature.Legendre.Legendre_poly_4` | `Quadrature.Legendre.Basic` | Same |
+| `Legendre_poly_4'` | `quadrature.v:2682` | `Quadrature.Legendre.Legendre_poly_4'` | `Quadrature.Legendre.Basic` | Same |
+| `legendre_roots_val` | `quadrature.v:2687` | `Quadrature.Legendre.legendre_roots_val` | `Quadrature.Legendre.Rules` | Same |
+| `legendre_roots_4a` | `quadrature.v:2692` | `Quadrature.Legendre.legendre_roots_4a` | `Quadrature.Legendre.Rules` | Same |
+| `legendre_roots_4b` | `quadrature.v:2751` | `Quadrature.Legendre.legendre_roots_4b` | `Quadrature.Legendre.Rules` | Same up to encoding: `StrictMono` for `sorted` |
+| `legendre_roots_4c` | `quadrature.v:2771` | `Quadrature.Legendre.legendre_roots_4c` | `Quadrature.Legendre.Rules` | Same |
+| `legendre_roots_4` | `quadrature.v:2790` | `Quadrature.Legendre.legendre_roots_4` | `Quadrature.Legendre.Rules` | Same |
+| `gauss_weights_0` | `quadrature.v:2800` | `Quadrature.Legendre.gauss_weights_0` | `Quadrature.Legendre.Rules` | Same |
+| `gauss_weight_1_0` | `quadrature.v:2810` | `Quadrature.Legendre.gauss_weight_1_0` | `Quadrature.Legendre.Rules` | Same |
+| `gauss_weights_1` | `quadrature.v:2821` | `Quadrature.Legendre.gauss_weights_1` | `Quadrature.Legendre.Rules` | Same |
+| `gauss_weight_2_0` | `quadrature.v:2831` | `Quadrature.Legendre.gauss_weight_2_0` | `Quadrature.Legendre.Rules` | Same |
+| `gauss_weight_2_1` | `quadrature.v:2853` | `Quadrature.Legendre.gauss_weight_2_1` | `Quadrature.Legendre.Rules` | Same |
+| `gauss_weights_2` | `quadrature.v:2865` | `Quadrature.Legendre.gauss_weights_2` | `Quadrature.Legendre.Rules` | Same |
+| `gauss_weight_3_0` | `quadrature.v:2877` | `Quadrature.Legendre.gauss_weight_3_0` | `Quadrature.Legendre.Rules` | Same |
+| `gauss_weight_3_1` | `quadrature.v:2894` | `Quadrature.Legendre.gauss_weight_3_1` | `Quadrature.Legendre.Rules` | Same |
+| `gauss_weight_3_2` | `quadrature.v:2914` | `Quadrature.Legendre.gauss_weight_3_2` | `Quadrature.Legendre.Rules` | Same |
+| `gauss_weights_3` | `quadrature.v:2931` | `Quadrature.Legendre.gauss_weights_3` | `Quadrature.Legendre.Rules` | Same |
+| `gauss_weight_4_0` | `quadrature.v:2950` | `Quadrature.Legendre.gauss_weight_4_0` | `Quadrature.Legendre.Rules` | Same |
+| `gauss_weight_4_1` | `quadrature.v:3078` | `Quadrature.Legendre.gauss_weight_4_1` | `Quadrature.Legendre.Rules` | Same |
+| `gauss_weight_4_2` | `quadrature.v:3245` | `Quadrature.Legendre.gauss_weight_4_2` | `Quadrature.Legendre.Rules` | Same |
+| `gauss_weight_4_3` | `quadrature.v:3273` | `Quadrature.Legendre.gauss_weight_4_3` | `Quadrature.Legendre.Rules` | Same |
+| `gauss_weights_4` | `quadrature.v:3297` | `Quadrature.Legendre.gauss_weights_4` | `Quadrature.Legendre.Rules` | Same |
+| `some_legendre_roots` | `quadrature.v:3347` | `Quadrature.Legendre.some_legendre_roots` | `Quadrature.Legendre.Rules` | Same up to encoding: a dependent function on `Fin 5` for the `iseq` list |
+| `some_gauss_weights` | `quadrature.v:3357` | `Quadrature.Legendre.some_gauss_weights` | `Quadrature.Legendre.Rules` | Same up to encoding: a dependent function on `Fin 5` for the `iseq` list |
+| `legendre_roots_unique` | `quadrature.v:3365` | `Quadrature.Legendre.legendre_roots_unique` | `Quadrature.Legendre.Rules` | Same |
+| `Gauss_Legendre_quadrature` | `quadrature.v:3381` | `Quadrature.Legendre.Gauss_Legendre_quadrature` | `Quadrature.Legendre.Rules` | Same |
+| `legendre_quadrature_error'` | `quadrature.v:3393` | `Quadrature.Legendre.legendre_quadrature_error'` | `Quadrature.Legendre.Rules` | Different: assumes `0 < n` and `2n` continuous derivatives of `f`, which the Rocq statement does not |
+| `quadrature_error_bound` | `quadrature.v:3405` | `Quadrature.Legendre.quadrature_error_bound` | `Quadrature.Legendre.Rules` | Same |
+| `quadrature_error_bound_is_bound` | `quadrature.v:3410` | `Quadrature.Legendre.quadrature_error_bound_is_bound` | `Quadrature.Legendre.Rules` | Different: assumes `0 < n` and `2n` continuous derivatives, as `legendre_quadrature_error'` does |
 | `fbound` | `quadrature2.v:31` | `Quadrature.fbound` | `Quadrature.Legendre.Bounds` | Same |
 | `deriv_bound` | `quadrature2.v:32` | `Quadrature.deriv_bound` | `Quadrature.Legendre.Bounds` | Same up to encoding: `DifferentiableAt` and `deriv` for `derivable` and `derive1` |
 | `g_max_deriv` | `quadrature2.v:67` | `Quadrature.g_max_deriv` | `Quadrature.Legendre.Bounds` | Same |
-| `gauss_pt` | `quadrature2.v:324` | `Quadrature.gauss_pt` | `Quadrature.Legendre.Bounds` | Same |
-| `gauss_pt_range` | `quadrature2.v:327` | `Quadrature.gauss_pt_range` | `Quadrature.Legendre.Bounds` | Same |
-| `gauss_wt` | `quadrature2.v:337` | `Quadrature.gauss_wt` | `Quadrature.Legendre.Bounds` | Same |
-| `gauss_wt_range` | `quadrature2.v:340` | `Quadrature.gauss_wt_range` | `Quadrature.Legendre.Bounds` | Same |
-| `error_1_0_1'` | `quadrature2.v:405` | `Quadrature.Example.error_1_0_1'` | `Quadrature.Examples.TwoPointCosine` | Same; proved from enclosures of `sin 1`, not from `error_1_0_1` |
-| `g_max_deriv_specialized` | `quadrature2.v:423` | `Quadrature.g_max_deriv_specialized` | `Quadrature.Legendre.Bounds` | Same |
+| `gauss_pt` | `quadrature2.v:337` | `Quadrature.gauss_pt` | `Quadrature.Legendre.Bounds` | Same |
+| `gauss_pt_range` | `quadrature2.v:340` | `Quadrature.gauss_pt_range` | `Quadrature.Legendre.Bounds` | Same |
+| `gauss_wt` | `quadrature2.v:350` | `Quadrature.gauss_wt` | `Quadrature.Legendre.Bounds` | Same |
+| `gauss_wt_range` | `quadrature2.v:353` | `Quadrature.gauss_wt_range` | `Quadrature.Legendre.Bounds` | Same |
+| `g_max_deriv_specialized` | `quadrature2.v:102` | `Quadrature.g_max_deriv_specialized` | `Quadrature.Legendre.Bounds` | Same |
 | `integrate_model_f` | `quadmodel.v:32` | `Quadrature.Binary64.integrate_model_f` | `Quadrature.Binary64.Program` | Same up to encoding, at binary64, where Rocq's takes the float format as a parameter: it folds a list of (weight, node) pairs and takes `f` first |
 | `testfun_f` | `quadmodel.v:200` | `Quadrature.Binary64.testfun_f` | `Quadrature.Binary64.Program` | Same up to encoding: takes the binary64 cosine as an argument, where Rocq uses VSTlib's `cos` |
 | `function_accuracy` | `quadmodel_accuracy.v:131` | `Quadrature.Binary64.function_accuracy` | `Quadrature.Rules.Accuracy` | Same up to encoding, at binary64; `g`, `f` and the error as arguments |
@@ -182,7 +183,7 @@ different.
 
 ### Rocq declarations without a Lean counterpart
 
-The same files contain 273 further declarations. They are library plumbing, intermediate proof
+The same files contain 280 further declarations. They are library plumbing, intermediate proof
 steps, restatements and VST plumbing, and the Lean development does their work with other tools
 or other proofs. The table lists all of them in groups.
 
@@ -199,7 +200,7 @@ or other proofs. The table lists all of them in groups.
 | `Gauss_Legendre_quadrature'`, `GL_same` | `quadrature.v` | An unfolded form of `Gauss_Legendre_quadrature` and the proof that the two agree; ours is defined once. |
 | `derive1M`, `everywhere_derivable`, `derive1M_`, `derive1_cst'`, `derive1_cos`, `derive1_sin`, `derive1_add`, `derive1_opp`, `opp_funK`, `ev_deriv_cos`, `ev_deriv_sin`, `range_Rabs`, `derivE_rev`, `ev_deriv_horner`, `ev_derivD`, `ev_derivB`, `ev_derivN`, `ev_derivM`, `ev_deriv_cst`, `r_deriv`, `r_derive1`, `true_andb_e1`, `true_andb_e2`, `conj'` | `quadrature2.v` | Mathlib's `HasDerivAt` lemmas and `fun_prop`. SymLean's interval tactic and `linarith` take real inequalities as they are, so no boolean constraints need converting. |
 | `g_max_deriv_oneway` | `quadrature2.v` | Mathlib's mean value inequality on a convex set covers both signs of the step at once, in `g_max_deriv`. |
-| `r_intgal_C`, `legendre_integral2`, `legendre_integral2_iseq`, `error_1_0_1`, `error_1_0_2` | `quadrature2.v` | The integrals of `(legendre n)²` normalize Rocq's `quadrature_error_bound`, and `error_1_0_1` and `error_1_0_2` are stated with it. Our `quadrature_error_bound` squares `legendre n` where theirs squares `legendre n.+1`, so we prove the errors of the cosine example directly, in `error_1_0_1'` and `two_point_bound`. |
+| `r_intgal_C`, `legendre_integral2`, `legendre_integral2_iseq`, `quadrature_error_bound'`, `qeb_helper`, `qeb_helper2`, `error_1_0_1`, `prove_error_1_0_1`, `error_1_0_2`, `prove_error_1_0_2`, `error_1_0_3`, `prove_error_1_0_3` | `quadrature2.v` | The integrals of `(legendre n)²` normalize Rocq's `quadrature_error_bound`, and `Derive` computes the bounds `error_1_0_1`, `error_1_0_2` and `error_1_0_3` of the cosine example with it. We prove the errors of the cosine example directly, in `error_1_0_1'` and `two_point_bound`. |
 | `testfun_b`, `n`, `testfun_quadrature_error_bound` | `quadmodel_accuracy.v` | These instantiate `error_1_0_2` for the cosine example, so the previous row applies. |
 | `cos` | `quadmodel.v` | VSTlib's binary64 cosine, reified for VCFloat. Our `testfun_f` takes the binary64 cosine as an argument. |
 | `float_near` | `quadmodel.v` | A relative error bound for a stored constant. Our certificates bound the absolute node and weight errors. |

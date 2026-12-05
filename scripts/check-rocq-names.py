@@ -18,7 +18,7 @@ import subprocess
 import tempfile
 from typing import Callable
 
-REVISION = "96d4462f8cb1a31ac31990a173da4edcfe7f6852"
+REVISION = "2dacddc4124fe3b9ad6da233c5ff55c0392c8c04"
 DOC = Path("docs/comparison.md")
 NAMED = re.compile(r"\| `([^`]+)` \| `([^`:]+):(\d+)` \| `([^`]+)` \| `([^`]+)` \|")
 UNNAMED = re.compile(r"\| ((?:`[^`]+`(?:, )?)+) \| ((?:`[^`]+\.v`(?:, )?)+) \|")
